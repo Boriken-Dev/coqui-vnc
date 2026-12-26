@@ -1,0 +1,46 @@
+[package]
+name = "coqui-vnc"
+description = "VNC (RFB) for clients: pictures, input, clipboard, sound and encrypted logins, without I/O of its own"
+version = "0.2.0"
+edition = "2024"
+publish = false
+license = "MPL-2.0"
+repository = "https://github.com/Boriken-Dev/coqui-vnc"
+readme = "README.md"
+exclude = [".*", "*.local.*"]
+
+[features]
+default = ["tokio", "crypto-ring"]
+# The client on a stream of Tokio's.
+tokio = ["dep:tokio"]
+# Who does the cryptography of TLS; one of them is needed.
+crypto-ring = ["rustls/ring"]
+crypto-aws-lc = ["rustls/aws-lc-rs"]
+crypto-rustcrypto = ["dep:rustls-rustcrypto"]
+
+[dependencies]
+aes = "0.8"
+des = "0.8"
+eax = "0.5"
+flate2 = "1"
+md-5 = "0.10"
+rand = "0.8"
+rsa = "0.9"
+rustls = { version = "0.23", default-features = false, features = ["std", "tls12"] }
+rustls-pemfile = "2"
+rustls-rustcrypto = { version = "0.0.2-alpha", optional = true }
+sha1 = "0.10"
+sha2 = "0.10"
+thiserror = "1"
+tokio = { version = "1", features = ["io-util", "sync", "time"], optional = true }
+webpki-roots = "0.26"
+zune-core = "0.5"
+zune-jpeg = "0.5"
+
+[dev-dependencies]
+rcgen = "0.14"
+tokio = { version = "1", features = ["macros", "net", "rt-multi-thread", "test-util"] }
+
+# Making RSA keys takes minutes without.
+[profile.dev.package.num-bigint-dig]
+opt-level = 3
