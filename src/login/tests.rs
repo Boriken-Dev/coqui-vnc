@@ -1,7 +1,7 @@
 //! Logins against servers played here.
 
-use rustls::pki_types::PrivateKeyDer;
-use rustls::{ServerConfig, ServerConnection};
+use coqui_sslcontext::{Identity, ServerTls};
+use rustls::ServerConnection;
 
 use super::rsa_aes::server::Server;
 use super::*;
@@ -119,7 +119,7 @@ fn the_best_security_is_chosen_whatever_the_order() {
         assert_eq!(without_tls.choose(&offered[..1]).unwrap(), offered[0]);
     }
     assert_eq!(without_tls.choose(&[1, 2]).unwrap(), 2);
-    let required = options().tls(Tls::Required(Trust::Public));
+    let required = options().tls(Tls::Required(Trust::System));
     assert!(required.choose(&[2, 129]).is_err());
 
     // The broken login is taken only by who asks for it, and only for want of anything else.
@@ -178,16 +178,14 @@ fn tls_shows_its_certificate_before_the_password_is_asked_for() {
     use std::io::{Read as _, Write as _};
 
     let made = rcgen::generate_simple_self_signed(["desk.example".to_owned()]).unwrap();
-    let key = PrivateKeyDer::Pkcs8(made.signing_key.serialize_der().into());
-    let config = ServerConfig::builder_with_provider(trust::provider())
-        .with_safe_default_protocol_versions()
+    let key = made.signing_key.serialize_der();
+    let identity = Identity::from_der([made.cert.der()], &key).unwrap();
+    let config = ServerTls::builder(identity)
+        .build()
         .unwrap()
-        .with_no_client_auth()
-        .with_single_cert(vec![made.cert.der().clone()], key)
-        .unwrap();
-    let config = alloc::sync::Arc::new(config);
+        .server_config();
 
-    let authorities = Trust::Authorities(made.cert.pem().into_bytes());
+    let authorities = Trust::Roots(vec![made.cert.der().clone()]);
     for (trust, name, problem) in [
         (authorities.clone(), "desk.example", None),
         (
@@ -196,7 +194,7 @@ fn tls_shows_its_certificate_before_the_password_is_asked_for() {
             Some("it was issued to another name"),
         ),
         (
-            Trust::Public,
+            Trust::System,
             "desk.example",
             Some("no known authority vouches for it"),
         ),

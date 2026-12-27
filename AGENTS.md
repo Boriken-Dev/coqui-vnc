@@ -19,8 +19,8 @@ enum Question { Certificate { certificates /* DER, its own first */, problem: Op
 
 // The login
 LoginOptions::new(server_name).tls(Tls).shared(bool /* true */).exposed_password(bool /* false */).timeout(Duration /* 30 s */)
-enum Tls { Never, Preferred(Trust) /* default: Public */, Required(Trust) }
-enum Trust { Public, Authorities(/* PEM */ Vec<u8>) }
+enum Tls { Never, Preferred(Trust) /* default: System */, Required(Trust) }
+enum Trust { System, Roots(..), Bundle(PathBuf), Certificate(..), .. }   // coqui-sslcontext's; Trust::roots_from_pem(&[u8])
 
 // What is asked for; the defaults are in brackets
 Options::new().pixel_format(BGRX).encodings(Encoding::ALL).quality(None: no JPEG).compression(None).resize(true).cursor(true)

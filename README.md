@@ -76,7 +76,11 @@ There is no server in it yet.
 
 ## Features
 
-`tokio` (on) has the client. One of `crypto-ring` (on), `crypto-aws-lc` and `crypto-rustcrypto` does the cryptography of TLS.
+`tokio` (on) has the client.
+
+A certificate is checked by the operating system, or against what the program names, by
+[coqui-sslcontext](https://github.com/Boriken-Dev/coqui-sslcontext). On Android the program has to set the system's check up first,
+as [rustls-platform-verifier](https://github.com/rustls/rustls-platform-verifier#android) says.
 
 ## Licence
 

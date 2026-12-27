@@ -12,7 +12,7 @@ use core::time::Duration;
 use rsa::BigUint;
 
 pub(crate) use channel::Channel;
-pub use trust::Trust;
+pub use coqui_sslcontext::Trust;
 
 use crate::Error;
 use crate::session::Desktop;
@@ -56,7 +56,7 @@ pub enum Tls {
 
 impl Default for Tls {
     fn default() -> Self {
-        Self::Preferred(Trust::Public)
+        Self::Preferred(Trust::System)
     }
 }
 

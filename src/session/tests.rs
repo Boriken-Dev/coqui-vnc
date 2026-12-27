@@ -93,7 +93,7 @@ fn a_request_stays_open_until_pixels_come() {
     let again: &[u8] = &[3, 1, 0, 0, 0, 0, 0, 4, 0, 2];
     assert_eq!(told(quiet, &named).2, again);
     assert_eq!(told(quiet, &[&*named, &pixel].concat()).2, again);
-    assert_eq!(told(quiet, &[&*pixel, &named].concat()).2, []);
+    assert!(told(quiet, &[&*pixel, &named].concat()).2.is_empty());
 }
 
 #[test]

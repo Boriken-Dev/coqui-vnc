@@ -11,7 +11,7 @@ The first release is 0.2.0.
 - The client's side of VNC without I/O of its own (`Login`, `Connection`, `Session`), and `Client` with `Controls` and `Host` on
   a Tokio stream.
 - Logins with a password, a user's name and password, TLS and RSA-AES. A certificate or key that cannot be trusted is a question
-  to the program.
+  to the program. The operating system vouches for a certificate, or who the program names.
 - The picture, kept by the crate: raw, copy, RRE, CoRRE, Hextile, Zlib, Tight, TRLE and ZRLE. Pointer pictures, several screens,
   resizing, power.
 - Keys with scancodes, pointers that move by steps, the clipboard as text, formatted text, HTML and pictures, QEMU's sound.

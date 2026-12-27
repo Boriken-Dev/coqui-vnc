@@ -1,15 +1,15 @@
 //! What the protocol's bytes travel in: nothing, TLS, or the messages of RSA-AES.
 
-use alloc::sync::Arc;
 use std::io::{ErrorKind, Read as _, Write as _};
 
 use aes::{Aes128, Aes256};
+use coqui_sslcontext::{Look, Trust};
 use eax::Eax;
 use eax::aead::{AeadInPlace as _, KeyInit as _};
 use rustls::ClientConnection;
 use rustls::pki_types::{CertificateDer, ServerName};
 
-use super::trust::{self, Trust, Verdict};
+use super::trust;
 use crate::Error;
 
 #[derive(Debug, Default)]
@@ -65,21 +65,18 @@ impl Channel {
 #[derive(Debug)]
 pub(crate) struct Tls {
     connection: ClientConnection,
-    verdict: Verdict,
+    look: Look,
 }
 
 impl Tls {
     /// Starts a connection, whose first message goes into `wire`.
     pub(crate) fn new(server_name: &str, trust: &Trust, wire: &mut Vec<u8>) -> Result<Self, Error> {
-        let (config, verdict) = trust::config(trust)?;
+        let (config, look) = trust::config(trust)?;
         let name = ServerName::try_from(server_name.to_owned()).map_err(|_| {
             Error::Tls("the server's name is not one a certificate can have".into())
         })?;
-        let connection = ClientConnection::new(Arc::new(config), name).map_err(failed)?;
-        let mut tls = Self {
-            connection,
-            verdict,
-        };
+        let connection = ClientConnection::new(config, name).map_err(failed)?;
+        let mut tls = Self { connection, look };
         tls.flush(wire)?;
         Ok(tls)
     }
@@ -91,7 +88,11 @@ impl Tls {
     /// The certificates the server showed, its own first, and what is wrong with them.
     pub(crate) fn certificates(&self) -> (Vec<CertificateDer<'static>>, Option<String>) {
         let certificates = self.connection.peer_certificates().unwrap_or_default();
-        (certificates.to_vec(), self.verdict.problem())
+        let problem = self.look.shown().and_then(|shown| shown.problem);
+        (
+            certificates.to_vec(),
+            problem.map(|problem| problem.to_string()),
+        )
     }
 
     fn open(
